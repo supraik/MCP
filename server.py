@@ -2,6 +2,8 @@ import os
 
 from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 mcp = MCPServer("my-profile")
 
@@ -28,6 +30,12 @@ def get_profile() -> dict:
 def get_projects(skill: str) -> list[dict]:
     """Find my projects that use a given skill, for example 'python'."""
     return [p for p in PROJECTS if skill.lower() in p["skills"]]
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request: Request) -> JSONResponse:
+    """Health check endpoint for Render and browser verification."""
+    return JSONResponse({"status": "ok", "server": "my-profile"})
 
 
 if __name__ == "__main__":
